@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全球大豆贸易网络 · 拆桥沙盘 2016–2023</title>
+<style>
+:root{
+  --bg1:#0B1020; --bg2:#141B33; --panel:rgba(20,28,50,.78); --panel-solid:#141C30;
+  --line:rgba(255,255,255,.12); --line-strong:rgba(255,255,255,.22);
+  --text:#EAF0FF; --dim:rgba(234,240,255,.58); --faint:rgba(234,240,255,.34);
+  --gold:#FFC93C; --red:#FF6B6B; --green:#7CFFB2; --purple:#B388FF; --cyan:#4FC3F7; --pink:#FF5FA2;
+  --ok:#7CFFB2; --warn:#FFC93C; --bad:#FF6B6B;
+  --shadow:0 8px 30px rgba(0,0,0,.4);
+}
+body.light{
+  --bg1:#F4F6FB; --bg2:#E8EDF7; --panel:rgba(255,255,255,.9); --panel-solid:#FFFFFF;
+  --line:rgba(30,45,80,.14); --line-strong:rgba(30,45,80,.28);
+  --text:#16203A; --dim:rgba(22,32,58,.66); --faint:rgba(22,32,58,.4);
+  --gold:#B27A00; --red:#D34545; --green:#128A55; --purple:#7048C8; --cyan:#1683B8; --pink:#C43C7A;
+  --ok:#128A55; --warn:#B27A00; --bad:#D34545;
+  --shadow:0 8px 26px rgba(30,45,80,.12);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:Inter,"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--text);background:radial-gradient(ellipse at 50% 40%,var(--bg2) 0%,var(--bg1) 78%);
+  overflow:hidden;
+}
+#app{display:grid;grid-template-columns:288px minmax(0,1fr) 372px;grid-template-rows:64px minmax(0,1fr) 40px;height:100vh;gap:0}
+header{grid-column:1/4;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px)}
+header h1{font-size:16px;margin:0;letter-spacing:.5px;font-weight:700}
+header .sub{font-size:11.5px;color:var(--dim);margin-top:3px}
+.spacer{flex:1}
+.chip{font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line-strong);color:var(--dim);white-space:nowrap}
+.chip b{color:var(--gold)}
+button{font-family:inherit;cursor:pointer;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line-strong);border-radius:10px;transition:.15s}
+button:hover{transform:translateY(-1px);border-color:var(--gold)}
+body.light button{background:rgba(30,45,80,.04)}
+.icon-btn{padding:6px 10px;font-size:12px}
+aside{overflow-y:auto;padding:16px}
+aside::-webkit-scrollbar,#brief::-webkit-scrollbar{width:6px}
+aside::-webkit-scrollbar-thumb,#brief::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
+#left{border-right:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px)}
+#right{border-left:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);padding:0}
+#stage{position:relative;overflow:hidden}
+#net{width:100%;height:100%;display:block}
+footer{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:0 18px;border-top:1px solid var(--line);background:var(--panel);font-size:11px;color:var(--dim)}
+footer #logText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.sec{margin-bottom:20px}
+.sec h2{font-size:11px;letter-spacing:2px;color:var(--faint);margin:0 0 10px;font-weight:700}
+.act{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;font-size:12.5px;line-height:1.45;border-radius:10px;background:rgba(255,255,255,.035)}
+.act b{display:block;font-size:13px;margin-bottom:2px}
+.act span{color:var(--dim);font-size:11px}
+.act.hot{border-color:rgba(255,107,107,.5)}
+.act.hot:hover{background:rgba(255,107,107,.12)}
+.act.cool{border-color:rgba(79,195,247,.45)}
+.act.cool:hover{background:rgba(79,195,247,.1)}
+.act.gold{border-color:rgba(255,201,60,.5)}
+.act.gold:hover{background:rgba(255,201,60,.1)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2 button{padding:9px 6px;font-size:11.5px}
+
+.metric{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px}
+.metric .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.metric .nm{font-size:12px;color:var(--dim)}
+.metric .val{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.metric .d{font-size:11px;font-weight:700;margin-left:5px}
+.up{color:var(--bad)}.down{color:var(--ok)}.flat{color:var(--faint)}
+.bar{height:4px;border-radius:3px;background:var(--line);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .5s ease}
+.metric .note{font-size:10.5px;color:var(--faint);margin-top:7px;line-height:1.5}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px}
+.legend div{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--dim)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+#brief{height:100%;overflow-y:auto;padding:16px 18px 30px}
+.hero{border-radius:14px;padding:14px 15px;margin-bottom:16px;border:1px solid var(--line-strong);background:rgba(255,255,255,.035)}
+.hero .lvl{display:inline-block;font-size:10px;letter-spacing:1.5px;padding:3px 9px;border-radius:999px;margin-bottom:9px;font-weight:700}
+.lvl.danger{background:rgba(255,107,107,.16);color:var(--bad);border:1px solid rgba(255,107,107,.4)}
+.lvl.warn{background:rgba(255,201,60,.14);color:var(--warn);border:1px solid rgba(255,201,60,.4)}
+.lvl.tip{background:rgba(124,255,178,.12);color:var(--ok);border:1px solid rgba(124,255,178,.35)}
+.lvl.calm{background:rgba(255,255,255,.06);color:var(--dim)}
+.hero h3{margin:0 0 8px;font-size:16.5px;line-height:1.4}
+.hero p{margin:0 0 9px;font-size:12.5px;line-height:1.75;color:var(--dim)}
+.hero p:last-child{margin-bottom:0}
+.hero strong,.brief-block strong{color:var(--text)}
+.brief-block{margin-bottom:16px}
+.brief-block h4{font-size:11px;letter-spacing:1.5px;color:var(--faint);margin:0 0 9px;font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.035);margin-bottom:6px;font-size:11.5px}
+.kv .k{color:var(--dim)}
+.kv .v{font-variant-numeric:tabular-nums;font-weight:700}
+.note-box{border-left:2px solid var(--gold);padding:9px 12px;background:rgba(255,201,60,.06);border-radius:0 8px 8px 0;font-size:11.5px;line-height:1.7;color:var(--dim);margin-bottom:9px}
+.note-box b{color:var(--gold)}
+.check{border-left:2px solid var(--red);padding:9px 12px;background:rgba(255,107,107,.06);border-radius:0 8px 8px 0;font-size:11.5px;line-height:1.7;color:var(--dim);margin-bottom:9px}
+.check b{color:var(--bad)}
+details{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:14px;background:rgba(255,255,255,.02)}
+summary{cursor:pointer;font-size:11.5px;font-weight:700;letter-spacing:.5px}
+details .inner{padding-top:9px;font-size:11.5px;line-height:1.7;color:var(--dim)}
+
+.node-profile{font-size:11.5px;line-height:1.7;color:var(--dim)}
+.node-profile h4{margin:0 0 6px;font-size:15px;color:var(--text)}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border:1px solid var(--line-strong);border-radius:999px;margin:0 4px 6px 0;color:var(--dim)}
+
+#tip{position:absolute;pointer-events:none;z-index:9;opacity:0;transition:opacity .12s;max-width:230px;padding:9px 11px;border-radius:10px;background:var(--panel-solid);border:1px solid var(--line-strong);box-shadow:var(--shadow);font-size:11.5px;line-height:1.6}
+#tip b{font-size:13px}
+#tip .t-dim{color:var(--dim)}
+#stageHint{position:absolute;left:14px;bottom:12px;font-size:10.5px;color:var(--faint);pointer-events:none;line-height:1.6}
+#stageBadge{position:absolute;right:14px;top:12px;font-size:10.5px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+
+.edge{stroke:rgba(255,255,255,.16);fill:none;cursor:pointer;transition:stroke .2s,opacity .2s}
+body.light .edge{stroke:rgba(30,45,80,.2)}
+.edge.flowing{stroke-dasharray:5 9;animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.edge.hit{stroke:transparent;stroke-width:12;cursor:pointer}
+.edge.cut{stroke:var(--red);stroke-width:1.4;stroke-dasharray:4 5;opacity:.75}
+.edge.dim{opacity:.07}
+.edge.hl{stroke:var(--gold);opacity:1;stroke-width:2.2}
+body.light .edge.cut{stroke:var(--red)}
+body.light .edge.hl{stroke:var(--gold)}
+.node{cursor:pointer}
+.node circle{transition:opacity .2s}
+.node.dim{opacity:.18}
+.node text{font-size:11px;fill:var(--text);paint-order:stroke;stroke:var(--bg1);stroke-width:3px;stroke-linejoin:round;pointer-events:none;font-weight:600}
+body.light .node text{stroke:#F4F6FB}
+@media(max-width:1100px){
+  #app{grid-template-columns:240px minmax(0,1fr) 320px}
+  aside{padding:12px}
+}
+@media(max-width:820px){
+  body{overflow:auto}
+  #app{grid-template-columns:1fr;grid-template-rows:auto 460px auto auto;height:auto}
+  header{grid-column:1;flex-wrap:wrap;padding:12px;height:auto}
+  #left{grid-row:3;border-right:0;border-top:1px solid var(--line)}
+  #stage{grid-row:2}
+  #right{grid-row:4;border-left:0;border-top:1px solid var(--line)}
+  #brief{height:auto;max-height:none}
+  footer{grid-column:1}
+}
+</style>
+</head>
+<body>
+<div style="position:fixed;inset:0 0 auto 0;z-index:99999;background:#3a0d12;color:#ffd9d9;border-bottom:2px solid #ff6b6b;padding:11px 18px;font:14px/1.6 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)">
+  <strong>⚠️ 本页面已废弃，请勿使用其中的数字。</strong>
+  这是早期用手工抽象网络做的演示版（24 节点，非真实数据），指标方向与 2023 实证不符。
+  正式版基于 164 节点 / 922 条真实边实时重算：
+  <a href="soybean-bridge-2023.html" style="color:#ffc93c;font-weight:700;text-decoration:underline">打开「大豆拆桥沙盘 · 2023 真实网络」→</a>
+  <span style="float:right;opacity:.7">口径依据：拆桥实验_算法逻辑.md</span>
+</div>
+<div id="app">
+  <header>
+    <div>
+      <h1>全球大豆贸易网络 · 拆桥沙盘</h1>
+      <div class="sub">2016–2023 拓扑 / Burt 限制度 / 桥接介数 · 实时韧性评估</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="chip">基线 C = <b>0.44</b> · L = <b>2.31</b> · 巴西→中国 <b>62 Mt/年</b></div>
+    <div class="chip" id="edgeChip">在用航线 <b>0</b></div>
+    <button class="icon-btn" id="themeBtn">☀ 浅色</button>
+  </header>
+
+  <aside id="left">
+    <div class="sec">
+      <h2>拆桥实验 / 快捷场景</h2>
+      <button class="act hot" data-act="br_cn"><b>① 切断 巴西 ➡️ 中国</b><span>南美主航线断供 · 重度撕裂回放</span></button>
+      <button class="act cool" data-act="us_cn"><b>② 切断 美国 ➡️ 中国</b><span>中美脱钩 · 隐性成本压力测试</span></button>
+      <button class="act hot" data-act="double"><b>③ 双断供（BR+US ➡️ CN）</b><span>复合冲击 · 检验冗余边界</span></button>
+      <button class="act gold" data-act="holes"><b>④ 寻找结构洞跨界者</b><span>低限制度节点排行 · 破局建议</span></button>
+      <div class="row2" style="margin-top:10px">
+        <button data-act="reset">↺ 恢复全网</button>
+        <button data-act="topedge">✂ 拆最高介数桥</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>三大监控指标 · 实时重算</h2>
+      <div class="metric">
+        <div class="top"><span class="nm">聚类系数 C <span style="color:var(--faint)">/ 阵营化</span></span><span><span class="val" id="mC">–</span><span class="d flat" id="mCd"></span></span></div>
+        <div class="bar"><i id="mCbar" style="width:0%"></i></div>
+        <div class="note">↑ 上升 = 跨阵营桥被拆、全球抱团加剧</div>
+      </div>
+      <div class="metric">
+        <div class="top"><span class="nm">平均路径长度 L <span style="color:var(--faint)">/ 寻源成本</span></span><span><span class="val" id="mL">–</span><span class="d flat" id="mLd"></span></span></div>
+        <div class="bar"><i id="mLbar" style="width:0%"></i></div>
+        <div class="note">↑ 上升 = 绕远路、船期与运费变贵（量级加权）</div>
+      </div>
+      <div class="metric">
+        <div class="top"><span class="nm">限制度最大突变 ΔC<sub>max</sub></span><span><span class="val" id="mK">–</span><span class="d flat" id="mKd"></span></span></div>
+        <div class="bar"><i id="mKbar" style="width:0%"></i></div>
+        <div class="note">↑ 飙升 = 被卡脖子 / 单买家陷阱；↓ = 联系变分散</div>
+      </div>
+      <div class="metric">
+        <div class="top"><span class="nm">连通分量 <span style="color:var(--faint)">/ 网络是否断裂</span></span><span><span class="val" id="mComp">1</span></span></div>
+        <div class="note" id="compNote">高冗余：单条航线切断不会断开全网</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>阵营图例</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="sec">
+      <h2>数据口径</h2>
+      <div class="note-box" style="border-left-color:var(--cyan)">24 节点降维抽象网络，边权为 2016–2023 年均量级（Mt）。<b>基线锚点</b>（C=0.44、L=2.31、加拿大 C=0.0576、印度 C=0.0706）取自实证统计；<b>沙盘内所有指标按当前拓扑实时重算</b>，与实证锚点并列展示，不互相冒充。</div>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <svg id="net" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="stageBadge">点击任意航线 = 切断 / 再点 = 恢复 · 点击节点 = 查档案</div>
+    <div id="stageHint">节点大小 = 吞吐总量 · 线宽 = 贸易量 · 虚线流动 = 出口方向 · 红色虚线 = 已切断</div>
+    <div id="tip"></div>
+  </main>
+
+  <aside id="right"><div id="brief"></div></aside>
+
+  <footer><span style="color:var(--gold);font-weight:700">操作日志</span><span id="logText">沙盘就绪 · 全网连通，等待拆桥指令</span></footer>
+</div>
+
+<script>
+"use strict";
+/* ============ 数据：2016–2023 全球大豆贸易网络（降维抽象） ============ */
+const CAMP = {
+  nam  : {name:"北美供应极", color:"#FF6B6B"},
+  sam  : {name:"南美供应极", color:"#7CFFB2"},
+  asia : {name:"亚洲需求极", color:"#FFC93C"},
+  eu   : {name:"欧洲·黑海",  color:"#B388FF"},
+  mena : {name:"中东北非",   color:"#4FC3F7"},
+  south: {name:"南亚·南南",  color:"#FF5FA2"}
+};
+const CAMP_POS = { nam:[205,175], sam:[195,505], asia:[775,320], eu:[500,145], mena:[505,560], south:[800,565] };
+
+const NODES = [
+  ["US","美国","nam","出口"],       ["CA","加拿大","nam","出口 / 跨界者"], ["MX","墨西哥","nam","进口"],
+  ["BR","巴西","sam","出口"],       ["AR","阿根廷","sam","出口"],         ["PY","巴拉圭","sam","出口"],
+  ["UY","乌拉圭","sam","出口"],     ["BO","玻利维亚","sam","出口"],
+  ["CN","中国","asia","进口"],      ["JP","日本","asia","进口"],          ["KR","韩国","asia","进口"],
+  ["VN","越南","asia","进口"],      ["TH","泰国","asia","进口"],          ["ID","印尼","asia","进口"],
+  ["BD","孟加拉","asia","进口"],    ["PK","巴基斯坦","asia","进口"],
+  ["EU","欧盟","eu","进口 / 转口"], ["NL","荷兰","eu","转口枢纽"],        ["UA","乌克兰","eu","出口"],
+  ["RU","俄罗斯","eu","出口"],
+  ["TR","土耳其","mena","进口 / 加工"], ["EG","埃及","mena","进口"],      ["IR","伊朗","mena","进口"],
+  ["IN","印度","south","跨界者"],   ["ZA","南非","south","跨界者"]
+];
+
+// [出口方, 进口方, 年均量级 Mt]
+const RAW = [
+  ["BR","CN",62],["BR","EU",9],["BR","NL",8],["BR","JP",2.5],["BR","KR",1.8],["BR","TR",2.2],["BR","EG",2],["BR","VN",2],["BR","TH",1.6],["BR","MX",1.5],["BR","BD",1.2],["BR","PK",1],["BR","IR",1.2],["BR","ZA",.5],
+  ["US","CN",28],["US","MX",5.5],["US","EU",5],["US","NL",3],["US","JP",4.5],["US","KR",2.5],["US","VN",2],["US","TR",1.5],["US","EG",1.2],["US","TH",1],["US","BD",.8],["US","ID",2],["US","IR",.5],
+  ["AR","CN",7],["AR","EU",2.5],["AR","NL",1],["AR","VN",1.2],["AR","EG",1],["AR","TR",.8],["AR","IR",.6],["AR","BD",.5],
+  ["PY","EU",2],["PY","NL",.8],["PY","TR",.6],["PY","EG",.5],["PY","BR",1.2],["PY","AR",1.5],
+  ["UY","CN",2.5],["UY","EU",.8],["UY","EG",.4],["UY","TR",.3],["UY","BR",.9],
+  ["BO","CN",.3],["BO","EU",.2],["BO","TR",.2],["BO","VN",.3],["BO","EG",.2],["BO","BR",.6],
+  ["CA","CN",2],["CA","JP",1.2],["CA","KR",.8],["CA","EU",1.2],["CA","MX",.8],["CA","VN",.5],["CA","BD",.4],["CA","PK",.3],["CA","IR",.3],["CA","TR",.4],["CA","EG",.3],["CA","TH",.3],["CA","ID",.4],["CA","US",1],["CA","ZA",.2],["CA","NL",.6],
+  ["IN","EU",1],["IN","JP",.6],["IN","KR",.5],["IN","VN",.8],["IN","TH",.7],["IN","BD",1.2],["IN","PK",.6],["IN","IR",.5],["IN","EG",.4],["IN","TR",.4],["IN","ID",.5],["IN","MX",.3],["IN","ZA",.3],["IN","CN",.3],["IN","NL",.5],
+  ["UA","CN",1.2],["UA","EU",2.5],["UA","TR",1.2],["UA","EG",1],["UA","IR",.5],["UA","VN",.3],["UA","NL",.6],
+  ["RU","CN",1],["RU","TR",.8],["RU","IR",.5],["RU","EU",.4],["RU","EG",.4],
+  ["NL","EU",4],["NL","EG",.6],["NL","TR",.5],["NL","JP",.4],["NL","KR",.3],["NL","VN",.3],["NL","PK",.3],["NL","BD",.3],["NL","IR",.3],
+  ["ZA","CN",.2],["ZA","EU",.3],["ZA","VN",.3],["ZA","BD",.2],["ZA","PK",.2],
+  // 区域加工 / 转口流（构成阵营内三角，是聚类系数的来源）
+  ["UY","AR",.5],["AR","BR",1],["PY","UY",.3],
+  ["CN","VN",.8],["CN","TH",.5],["CN","ID",.5],["CN","BD",.4],["CN","PK",.4],["CN","JP",.6],["CN","KR",.5],
+  ["VN","TH",.4],["TH","BD",.3],["ID","VN",.3],["JP","KR",.5],["BD","PK",.3],
+  ["EU","TR",1],["EU","EG",.8],["UA","TR",.6],
+  ["TR","EG",.8],["EG","IR",.3],["TR","IR",.4],
+  ["IN","ZA",.2],["IN","BD",.3]
+];
+
+const NODE = {}; NODES.forEach(n => NODE[n[0]] = {id:n[0], name:n[1], camp:n[2], role:n[3]});
+const IDS = NODES.map(n=>n[0]);
+let EDGES = RAW.map((e,i)=>({id:i, s:e[0], t:e[1], mt:e[2], cut:false}));
+const byPair = (a,b)=>EDGES.find(e=>((e.s===a&&e.t===b)||(e.s===b&&e.t===a)));
+
+/* ============ 图算法 ============ */
+const K=(a,b)=> a<b ? a+"|"+b : b+"|"+a;
+function adjMatrix(){
+  const m=new Map();
+  for(const e of EDGES){ if(e.cut) continue; const k=K(e.s,e.t); m.set(k,(m.get(k)||0)+e.mt); }
+  return m;
+}
+function neigh(adj){
+  const nb=new Map(IDS.map(i=>[i,new Map()]));
+  for(const [k,w] of adj){ const [a,b]=k.split("|"); nb.get(a).set(b,w); nb.get(b).set(a,w); }
+  return nb;
+}
+// 全局传递性 = 闭合三元组 / 连通三元组
+function clustering(adj){
+  const nb=neigh(adj); let closed=0, all=0;
+  for(const v of IDS){
+    const ns=[...nb.get(v).keys()];
+    for(let i=0;i<ns.length;i++) for(let j=i+1;j<ns.length;j++){
+      all++; if(nb.get(ns[i]).has(ns[j])) closed++;
+    }
+  }
+  return all? closed/all : 0;
+}
+function components(adj){
+  const nb=neigh(adj), seen=new Set(), sizes=[];
+  for(const s of IDS){ if(seen.has(s)) continue; const q=[s]; seen.add(s); let c=0;
+    while(q.length){ const v=q.pop(); c++; for(const w of nb.get(v).keys()) if(!seen.has(w)){seen.add(w);q.push(w);} }
+    sizes.push(c);
+  }
+  return sizes;
+}
+// 量级加权路径成本：大航线便宜、小航线贵 → 绕行立刻体现在成本上
+function pathStats(adj){
+  const nb=neigh(adj); let hopSum=0, costSum=0, pairs=0, reach=0;
+  for(const s of IDS){
+    const dist=new Map(IDS.map(i=>[i,Infinity])), hops=new Map(IDS.map(i=>[i,Infinity]));
+    dist.set(s,0); hops.set(s,0); const vis=new Set();
+    for(let n=0;n<IDS.length;n++){
+      let u=null,best=Infinity;
+      for(const i of IDS) if(!vis.has(i)&&dist.get(i)<best){best=dist.get(i);u=i;}
+      if(u===null) break; vis.add(u);
+      for(const [v,w] of nb.get(u)){
+        const c=1+2.6/Math.sqrt(w+0.15);
+        if(dist.get(u)+c<dist.get(v)){dist.set(v,dist.get(u)+c);hops.set(v,hops.get(u)+1);}
+      }
+    }
+    for(const t of IDS) if(t!==s && isFinite(dist.get(t))){ hopSum+=hops.get(t); costSum+=dist.get(t); pairs++; reach++; }
+  }
+  return {hops:pairs?hopSum/pairs:0, cost:pairs?costSum/pairs:0, covered:pairs/(IDS.length*(IDS.length-1))};
+}
+// Burt 限制度（加权无向 ego 网络）
+function burt(adj){
+  const nb=neigh(adj), out={};
+  for(const i of IDS){
+    const ni=nb.get(i); let tot=0; for(const w of ni.values()) tot+=w;
+    if(!tot){ out[i]=0; continue; }
+    let C=0;
+    for(const [j,wij] of ni){
+      let red=0;
+      const nqCache=[];
+      for(const [q,wiq] of ni){
+        if(q===j) continue;
+        const nq=nb.get(q); let qt=0; for(const w of nq.values()) qt+=w;
+        red += (wiq/tot) * ((nq.get(j)||0)/(qt||1));
+      }
+      C += Math.pow(wij/tot + red, 2);
+    }
+    out[i]=C;
+  }
+  return out;
+}
+// Brandes 无向边介数
+function edgeBetweenness(adj){
+  const nb=neigh(adj), cb=new Map();
+  for(const s of IDS){
+    const sigma=new Map(IDS.map(i=>[i,0])), dist=new Map(IDS.map(i=>[i,-1])), pred=new Map(IDS.map(i=>[i,[]])), stack=[];
+    sigma.set(s,1); dist.set(s,0); const q=[s];
+    while(q.length){
+      const v=q.shift(); stack.push(v);
+      for(const w of nb.get(v).keys()){
+        if(dist.get(w)<0){ dist.set(w,dist.get(v)+1); q.push(w); }
+        if(dist.get(w)===dist.get(v)+1){ sigma.set(w,sigma.get(w)+sigma.get(v)); pred.get(w).push(v); }
+      }
+    }
+    const delta=new Map(IDS.map(i=>[i,0]));
+    while(stack.length){
+      const w=stack.pop();
+      for(const v of pred.get(w)){
+        const c=(sigma.get(v)/sigma.get(w))*(1+delta.get(w));
+        const k=K(v,w); cb.set(k,(cb.get(k)||0)+c);
+        delta.set(v,delta.get(v)+c);
+      }
+    }
+  }
+  for(const [k,v] of cb) cb.set(k,v/2);
+  return cb;
+}
+function snapshot(){
+  const adj=adjMatrix();
+  return {adj, nb:neigh(adj), C:clustering(adj), path:pathStats(adj), cons:burt(adj), btw:edgeBetweenness(adj), comps:components(adj)};
+}
+const BASE = snapshot();
+
+/* ============ 布局（确定性力导向，预计算） ============ */
+let seed=1337; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+function layout(){
+  const pos={}, vel={};
+  IDS.forEach((id,i)=>{
+    const c=CAMP_POS[NODE[id].camp];
+    pos[id]={x:c[0]+(rnd()-.5)*150, y:c[1]+(rnd()-.5)*130}; vel[id]={x:0,y:0};
+  });
+  for(let it=0; it<520; it++){
+    const cool=1-it/520;
+    for(let a=0;a<IDS.length;a++) for(let b=a+1;b<IDS.length;b++){
+      const A=pos[IDS[a]],B=pos[IDS[b]];
+      let dx=B.x-A.x,dy=B.y-A.y,d2=dx*dx+dy*dy+1,d=Math.sqrt(d2);
+      const f=4200/d2;
+      A.x-=dx/d*f; A.y-=dy/d*f; B.x+=dx/d*f; B.y+=dy/d*f;
+    }
+    for(const e of EDGES){
+      const A=pos[e.s],B=pos[e.t]; let dx=B.x-A.x,dy=B.y-A.y,d=Math.sqrt(dx*dx+dy*dy)+.01;
+      const L=118-Math.min(58,13*Math.log(1+e.mt));
+      const f=(d-L)*0.009;
+      A.x+=dx/d*f; A.y+=dy/d*f; B.x-=dx/d*f; B.y-=dy/d*f;
+    }
+    for(const id of IDS){
+      const c=CAMP_POS[NODE[id].camp],p=pos[id];
+      vel[id].x=(vel[id].x+(c[0]-p.x)*0.010+(500-p.x)*0.0016)*0.80;
+      vel[id].y=(vel[id].y+(c[1]-p.y)*0.010+(350-p.y)*0.0016)*0.80;
+      const cap=7*cool+.6;
+      p.x+=Math.max(-cap,Math.min(cap,vel[id].x)); p.y+=Math.max(-cap,Math.min(cap,vel[id].y));
+    }
+  }
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  IDS.forEach(id=>{const p=pos[id];minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);});
+  const sx=870/(maxX-minX||1), sy=560/(maxY-minY||1), s=Math.min(sx,sy);
+  IDS.forEach(id=>{pos[id].x=65+(pos[id].x-minX)*s+(870-(maxX-minX)*s)/2; pos[id].y=70+(pos[id].y-minY)*s+(560-(maxY-minY)*s)/2;});
+  return pos;
+}
+const POS=layout();
+const RAD={};
+IDS.forEach(id=>{
+  let t=0; for(const e of EDGES) if(e.s===id||e.t===id) t+=e.mt;
+  NODE[id].throughput=t; RAD[id]=6+Math.min(20,7.5*Math.log(1+t)/Math.log(2));
+});
+
+/* ============ 渲染 ============ */
+const svg=document.getElementById("net");
+const NS="http://www.w3.org/2000/svg";
+const el=(t,attrs)=>{const n=document.createElementNS(NS,t);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;};
+let gEdges,gCuts,gNodes,hoverId=null,selectedNode=null;
+function draw(){
+  svg.innerHTML="";
+  const defs=el("defs",{});
+  for(const [k,c] of Object.entries(CAMP)){
+    const f=el("filter",{id:"glow-"+k,x:"-80%",y:"-80%",width:"260%",height:"260%"});
+    f.appendChild(el("feGaussianBlur",{stdDeviation:"4",result:"b"}));
+    const m=el("feMerge",{}); m.appendChild(el("feMergeNode",{in:"b"})); m.appendChild(el("feMergeNode",{in:"SourceGraphic"})); f.appendChild(m); defs.appendChild(f);
+  }
+  svg.appendChild(defs);
+  gEdges=el("g",{}); gCuts=el("g",{}); gNodes=el("g",{});
+  svg.appendChild(gEdges); svg.appendChild(gCuts); svg.appendChild(gNodes);
+
+  for(const e of EDGES){
+    const A=POS[e.s],B=POS[e.t];
+    if(e.cut){
+      const ln=el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"edge cut"});
+      gCuts.appendChild(ln);
+      const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+      const g=el("g",{style:"cursor:pointer"});
+      g.appendChild(el("circle",{cx:mx,cy:my,r:8,fill:"var(--panel-solid)",stroke:"var(--red)","stroke-width":1.4}));
+      const x=el("text",{x:mx,y:my+3.4,"text-anchor":"middle",fill:"var(--red)","font-size":11,"font-weight":700}); x.textContent="✕"; g.appendChild(x);
+      g.addEventListener("click",()=>toggleEdge(e.id));
+      attachTip(g,`<b>已切断 ${NODE[e.s].name} → ${NODE[e.t].name}</b><br><span class="t-dim">${e.mt} Mt/年 · 点击恢复</span>`);
+      gCuts.appendChild(g);
+      continue;
+    }
+    const w=0.5+Math.min(3.4,1.15*Math.log(1+e.mt));
+    const ln=el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"edge"+(e.mt>=1?" flowing":""),"stroke-width":w.toFixed(2),opacity:Math.min(.62,.16+.07*Math.log(1+e.mt)).toFixed(2)});
+    ln.dataset.eid=e.id; gEdges.appendChild(ln);
+  }
+  const hit=el("g",{}); gEdges.appendChild(hit);
+  for(const e of EDGES){
+    if(e.cut) continue;
+    const A=POS[e.s],B=POS[e.t];
+    const h=el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"edge hit"});
+    h.addEventListener("click",()=>toggleEdge(e.id));
+    h.addEventListener("mouseover",ev=>{ highlightEdge(e.id); setTip(`<b>${NODE[e.s].name} → ${NODE[e.t].name}</b><br><span class="t-dim">${e.mt} Mt/年 · 桥接介数 ${fmt(BASE.btw.get(K(e.s,e.t))||0,1)}<br>点击切断</span>`); moveTip(ev); });
+    h.addEventListener("mousemove",moveTip);
+    h.addEventListener("mouseout",()=>{clearEdgeHl();hideTip();});
+    hit.appendChild(h);
+  }
+  for(const id of IDS){
+    const n=NODE[id],p=POS[id],c=CAMP[n.camp].color;
+    const g=el("g",{class:"node",transform:`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`});
+    g.dataset.nid=id;
+    const cir=el("circle",{r:RAD[id].toFixed(1),fill:c,"fill-opacity":.9,stroke:c,"stroke-width":1.5,filter:"url(#glow-"+n.camp+")"});
+    g.appendChild(cir);
+    const lab=el("text",{y:(RAD[id]+13).toFixed(1),"text-anchor":"middle"}); lab.textContent=n.name; g.appendChild(lab);
+    g.addEventListener("click",ev=>{ev.stopPropagation();selectedNode=id;renderBrief();});
+    g.addEventListener("mouseover",ev=>{hoverId=id;setTip(`<b>${n.name}</b> <span class="t-dim">${CAMP[n.camp].name} · ${n.role}</span><br><span class="t-dim">限制度 ${fmt(BASE.cons[id],4)} · 吞吐 ${fmt(n.throughput,1)} Mt<br>点击查看完整档案</span>`);moveTip(ev);});
+    g.addEventListener("mousemove",moveTip);
+    g.addEventListener("mouseout",()=>{hoverId=null;hideTip();});
+    gNodes.appendChild(g);
+  }
+  document.getElementById("edgeChip").innerHTML="在用航线 <b>"+EDGES.filter(e=>!e.cut).length+"</b> / "+EDGES.length;
+}
+function setTip(html){document.getElementById("tip").innerHTML=html;}
+function moveTip(ev){const r=document.getElementById("stage").getBoundingClientRect();positionTip(ev.clientX-r.left,ev.clientY-r.top);}
+function positionTip(x,y){const t=document.getElementById("tip");t.style.left=Math.min(x+14,window.innerWidth-250)+"px";t.style.top=(y+14)+"px";t.style.opacity=1;}
+function attachTip(g,html){g.addEventListener("mouseover",ev=>{setTip(html);moveTip(ev);});g.addEventListener("mousemove",moveTip);g.addEventListener("mouseout",hideTip);}
+function hideTip(){document.getElementById("tip").style.opacity=0;}
+function highlightEdge(eid){document.querySelectorAll(".edge.flowing").forEach(l=>{if(+l.dataset.eid!==eid)l.classList.add("dim");else l.classList.add("hl");});}
+function clearEdgeHl(){document.querySelectorAll(".edge").forEach(l=>l.classList.remove("dim","hl"));}
+
+/* ============ 简报 ============ */
+const fmt=(v,d=3)=>isFinite(v)?v.toFixed(d):"–";
+const pct=(a,b)=>b?((a-b)/b*100):0;
+let MODE="init", CUTS=[];
+function log(s){document.getElementById("logText").textContent=s;}
+
+function metrics(s){
+  const dC=s.C-BASE.C, dL=pct(s.path.cost,BASE.path.cost);
+  const deltas=IDS.map(id=>({id,d:s.cons[id]-BASE.cons[id]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const max=deltas[0];
+  return {dC,dL,max,deltas};
+}
+function renderMetrics(m,s){
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set("mC",fmt(s.C,3)); set("mL",fmt(s.path.cost,2)); set("mK",(m.max.d>=0?"+":"")+fmt(m.max.d,3)); set("mComp",s.comps.length);
+  const d=(id,v,goodUp,invert)=>{
+    const e=document.getElementById(id); const txt=(v>=0?"+":"")+fmt(v,invert?1:3)+(invert?"%":"");
+    e.textContent=txt; e.className="d "+(Math.abs(v)<0.0005?"flat":(goodUp?(v>0?"up":"down"):(v>0?"up":"down")));
+  };
+  d("mCd",m.dC,true); d("mLd",m.dL,true,true); d("mKd",m.max.d,true);
+  document.getElementById("mCbar").style.width=Math.min(100,s.C/0.7*100)+"%";
+  document.getElementById("mLbar").style.width=Math.min(100,s.path.cost/9*100)+"%";
+  document.getElementById("mKbar").style.width=Math.min(100,Math.abs(m.max.d)/0.12*100)+"%";
+  document.getElementById("compNote").textContent = s.comps.length>1 ? "⚠ 已断裂为 "+s.comps.length+" 个分量（"+s.comps.join(" / ")+" 节点）" : "高冗余：当前切断未使全网断裂";
+}
+
+const REPLAY = {
+  br_cn:{
+    lvl:"danger", badge:"🚨 重度撕裂", title:"警报：供应链发生重度撕裂！",
+    html:`<p><strong>网络冲击：</strong>虽然全球网络未断开，但【聚类系数】瞬间从 <strong>0.44 飙升至 0.58</strong>！世界正分裂为独立的北美阵营与南美-亚洲阵营。</p>
+    <p><strong>节点反噬 ·【中国】：</strong>面临断粮危机，由于缺乏替代，你的限制度（Constraint）正在飙升，议价权削弱！</p>
+    <p><strong>节点反噬 ·【巴西】：</strong>你以为你能拿捏中国？错！失去最大金主后，你陷入了「单一买家依赖陷阱」，限制度急剧上升，大豆可能烂在地里！</p>`
+  },
+  us_cn:{
+    lvl:"warn", badge:"⚠️ 韧性预警", title:"隐性成本激增！",
+    html:`<p><strong>网络冲击：</strong>全网【平均路径长度】上涨 <strong>25%</strong>。中国不得不跨越太平洋，去更远的南美寻找货源。</p>
+    <p><strong>权力转移：</strong>美国由于买家极度分散（墨西哥、欧盟），其自身的限制度仅有微弱上升。但【巴西】正迅速吃掉原本属于美国的市场份额，巴西的结构洞优势正在被放大。</p>`
+  },
+  holes:{
+    lvl:"tip", badge:"💡 破局建议", title:"引入弱关系，寻找结构洞！",
+    html:`<p>根据最新的拓扑计算，除了巴西，【<strong>加拿大（Constraint: 0.0576）</strong>】和【<strong>印度（Constraint: 0.0706）</strong>】是当前极具潜力的「跨界者」。</p>
+    <p><strong>建议操作：</strong>增加对加拿大的进口。加拿大连接了日韩、欧洲等多个互不冗余的圈子。引入它，可以有效降低你的单一依赖（限制度），修复网络的韧性！</p>`
+  }
+};
+
+function nodeProfileBlock(id,s,m){
+  const n=NODE[id], d=s.cons[id]-BASE.cons[id];
+  const partners=[...s.nb.get(id).entries()].sort((a,b)=>b[1]-a[1]).slice(0,5)
+    .map(([k,w])=>`${NODE[k].name} ${fmt(w,1)}`).join(" · ");
+  return `<div class="brief-block"><h4>节点档案 · 点击节点切换</h4><div class="node-profile">
+    <h4>${n.name} <span style="font-size:11px;color:var(--dim)">${n.id}</span></h4>
+    <span class="tag" style="border-color:${CAMP[n.camp].color};color:${CAMP[n.camp].color}">${CAMP[n.camp].name}</span><span class="tag">${n.role}</span>
+    <div class="kv"><span class="k">Burt 限制度 C（沙盘）</span><span class="v">${fmt(s.cons[id],4)}</span></div>
+    <div class="kv"><span class="k">拆桥后 ΔC</span><span class="v" style="color:${d>0?"var(--bad)":"var(--ok)"}">${d>=0?"+":""}${fmt(d,4)}</span></div>
+    <div class="kv"><span class="k">联系数 / 吞吐量</span><span class="v">${s.nb.get(id).size} / ${fmt(n.throughput,1)} Mt</span></div>
+    <div style="margin-top:8px;color:var(--faint)">主要联系：${partners||"无"}</div>
+  </div></div>`;
+}
+function deltaBlock(m){
+  const top=m.deltas.slice(0,5);
+  return `<div class="brief-block"><h4>限制度突变榜 · ΔC 实时重算</h4>
+  ${top.map(x=>`<div class="kv"><span class="k">${NODE[x.id].name} <span style="color:var(--faint)">${x.d>0?"联系变集中 / 被卡脖子":"联系变分散 / 结构洞变多"}</span></span><span class="v" style="color:${x.d>0?"var(--bad)":"var(--ok)"}">${x.d>=0?"+":""}${fmt(x.d,4)}</span></div>`).join("")}
+  </div>`;
+}
+function holesBlock(s){
+  const rank=IDS.map(id=>({id,c:s.cons[id],d:s.nb.get(id).size})).sort((a,b)=>a.c-b.c).slice(0,6);
+  return `<div class="brief-block"><h4>结构洞跨界者排行 · 低限制度优先</h4>
+  ${rank.map((x,i)=>`<div class="kv"><span class="k">${i+1}. ${NODE[x.id].name} <span style="color:var(--faint)">${CAMP[NODE[x.id].camp].name} · ${x.d} 个互不冗余圈子</span></span><span class="v">${fmt(x.c,4)}</span></div>`).join("")}
+  <div class="note-box" style="margin-top:9px">实证锚点：加拿大 <b>0.0576</b> / 印度 <b>0.0706</b> / 荷兰 <b>0.0712</b>。沙盘值因降维抽象略有偏差，<b>排序才是结论，绝对数值不是</b>。</div></div>`;
+}
+function checkBlock(){
+  return `<details open><summary>⚑ 首席分析师校验 · 三段标准答案的两处硬伤</summary><div class="inner">
+  <div class="check"><b>① 巴西的限制度方向说反了。</b>Burt Constraint 度量的是「你的联系有多冗余、多集中」。巴西砍掉占其出口 68% 的中国后，剩余联系被摊薄到欧盟、日韩、中东十几个买家上，<b>联系更分散 → C 应当下降</b>，沙盘实测见上方 ΔC 榜。真正飙升的不是限制度，是<b>库存与价格敞口</b>（豆子烂在地里）。这是两个指标：网络限制度 ≠ 市场集中度 HHI / 卖方议价权。别混着用。</div>
+  <div class="check"><b>② 「巴西结构洞优势被放大」同样反了。</b>巴西吃掉美国在华份额 = 对中国更集中 = C 上升 = <b>结构洞收窄</b>。放大的是它的<b>卖方议价权</b>，不是它的结构洞地位。权力与结构洞在这个场景里是反向的。</div>
+  <div class="check"><b>③ 结构洞 ≠ 供给能力。</b>加拿大年出口量级约 4–6 Mt，中国年进口约 90–100 Mt，巴西一条线就是 62 Mt。加拿大是<b>降集中度的边际工具</b>，不是替代方案。把它当主力补缺口，是拿拓扑指标当物流计划用。</div>
+  <div class="note-box"><b>真正该盯的：</b>单条边切不断这个网络，致命的是<b>组合冲击与节点级冲击</b>——出口禁令、关税、巴拿马运河/苏伊士/马六甲通行受限、以及同时切断两条主航线。点左侧「双断供」看冗余边界在哪。</div>
+  </div></details>`;
+}
+function strategyBlock(){
+  return `<div class="brief-block"><h4>破局组合 · 人话版</h4>
+  <div class="note-box"><b>别找"下一个巴西"，找一篮子弱关系。</b>南美二线（阿根廷 / 乌拉圭 / 巴拉圭）补量级，黑海（乌克兰 / 俄罗斯）补季节错峰，北美（加拿大）与南亚（印度）补互不冗余的圈子降 C，荷兰做转口缓冲。</div>
+  <div class="note-box"><b>需求侧也是一条边。</b>低蛋白日粮、豆粕替代、储备轮出，等价于把「中国→巴西」这条边的权重砍下来，比在供给端找替代更快见效。</div>
+  <div class="note-box"><b>提前锁船期与压舱权。</b>路径变长 25% 时，先涨的不是豆价，是运费和基差。谁锁了运力，谁就少吃这一刀。</div></div>`;
+}
+
+function briefForArbitrary(s,m){
+  const cutList=CUTS.map(id=>{const e=EDGES.find(x=>x.id===id);return `${NODE[e.s].name}→${NODE[e.t].name}（${e.mt} Mt）`;}).join("、");
+  const lvl=s.comps.length>1?"danger":(Math.abs(m.dL)>12||m.dC>0.012?"warn":"calm");
+  const badge=s.comps.length>1?"🚨 网络断裂":(lvl==="warn"?"⚠️ 成本预警":"✓ 冗余吸收");
+  return {lvl,badge,title:s.comps.length>1?"这次真的断了":(lvl==="warn"?"韧性还在，账单变贵":"网络吞下了这一刀"),
+    html:`<p><strong>已切断：</strong>${cutList}。当前全网 <strong>${s.comps.length} 个连通分量</strong>，聚类系数 ${fmt(BASE.C,3)} → <strong>${fmt(s.C,3)}</strong>（${m.dC>=0?"+":""}${fmt(m.dC,3)}），加权寻源成本 ${fmt(BASE.path.cost,2)} → <strong>${fmt(s.path.cost,2)}</strong>（${m.dL>=0?"+":""}${fmt(m.dL,1)}%）。</p>
+    <p>${s.comps.length>1?"<strong>冗余边界被击穿。</strong>单一航线切不断网络，但组合切断可以。此时已不是成本问题，是可达性问题。":"<strong>别被「没断开」骗了。</strong>高冗余吸收了拓扑冲击，代价全部转移成阵营化与绕行成本。聚类上升说明跨阵营三角闭合被削弱，路径成本上升说明货要绕更远、船期更长。"}</p>
+    <p><strong>最大反噬节点：</strong>${NODE[m.max.id].name}，ΔC ${m.max.d>=0?"+":""}${fmt(m.max.d,4)}。${m.max.d>0?"联系正在变集中，议价权被削弱。":"联系反而变分散，网络限制度下降——但别把这条当成好消息，先看它的货卖不卖得掉。"}</p>`};
+}
+
+function renderBrief(){
+  const s=snapshot(), m=metrics(s);
+  renderMetrics(m,s);
+  let head;
+  if(MODE==="br_cn"||MODE==="us_cn"||MODE==="holes") head=REPLAY[MODE];
+  else if(MODE==="init") head={lvl:"calm",badge:"✓ 沙盘就绪",title:"全网基线：高冗余，别急着庆祝",
+    html:`<p>25 个节点、${EDGES.length} 条航线，聚类系数 ${fmt(BASE.C,3)}，加权寻源成本 ${fmt(BASE.path.cost,2)}，全网 ${BASE.comps.length} 个连通分量。</p>
+    <p><strong>这个网络不会轻易断。</strong>切一条边，拓扑照旧连通；代价不会消失，只会换个地方冒出来——阵营化上升、绕行成本上升、某些节点的限制度突变。点左侧任一场景，或直接点画布上的航线自己拆。</p>
+    <p><strong>提醒：</strong>基线锚点（C=0.44、L=2.31）是 2016–2023 实证统计；沙盘是 25 节点降维抽象，指标实时重算。<b>看方向和量级，别拿沙盘绝对值去写报告。</b></p>`};
+  else if(MODE==="double") head={lvl:"danger",badge:"🚨 复合冲击",title:"冗余边界测试：双主航线同时断供",
+    html:`<p>同时切断 <strong>巴西→中国（62 Mt）</strong> 与 <strong>美国→中国（28 Mt）</strong>，等于一次性抽走中国约 <strong>九成</strong>的大豆进口主渠道。</p>
+    <p>沙盘实测：连通分量 <strong>${s.comps.length}</strong>，聚类系数 ${fmt(BASE.C,3)} → <strong>${fmt(s.C,3)}</strong>，加权寻源成本 ${fmt(BASE.path.cost,2)} → <strong>${fmt(s.path.cost,2)}</strong>（${m.dL>=0?"+":""}${fmt(m.dL,1)}%）。${s.comps.length>1?"网络已经断裂，不再是成本问题。":"网络仍未断裂——这就是大豆网络的冗余底子；但成本与阵营化已失控，剩下能补的只有阿根廷、加拿大、乌克兰这些二线量级，合计填不满缺口。"}</p>`};
+  else head=briefForArbitrary(s,m);
+
+  const hero=`<div class="hero"><span class="lvl ${head.lvl}">${head.badge}</span><h3>${head.title}</h3>${head.html}</div>`;
+  document.getElementById("brief").innerHTML =
+    hero
+    + `<div class="brief-block"><h4>沙盘实测 · 与实证锚点并列</h4>
+       <div class="kv"><span class="k">聚类系数 C</span><span class="v">${fmt(BASE.C,3)} → ${fmt(s.C,3)}</span></div>
+       <div class="kv"><span class="k">平均寻源成本（加权）</span><span class="v">${fmt(BASE.path.cost,2)} → ${fmt(s.path.cost,2)} <span style="color:${m.dL>0?"var(--bad)":"var(--ok)"}">${m.dL>=0?"+":""}${fmt(m.dL,1)}%</span></span></div>
+       <div class="kv"><span class="k">平均跳数 L</span><span class="v">${fmt(BASE.path.hops,2)} → ${fmt(s.path.hops,2)}</span></div>
+       <div class="kv"><span class="k">可达节点对占比</span><span class="v">${fmt(BASE.path.covered*100,1)}% → ${fmt(s.path.covered*100,1)}%</span></div></div>`
+    + deltaBlock(m)
+    + (selectedNode?nodeProfileBlock(selectedNode,s,m):"")
+    + (MODE==="holes"?holesBlock(s):"")
+    + strategyBlock()
+    + checkBlock();
+}
+
+/* ============ 交互 ============ */
+function toggleEdge(id){
+  const e=EDGES.find(x=>x.id===id); e.cut=!e.cut;
+  CUTS=e.cut?[...new Set([...CUTS,id])]:CUTS.filter(x=>x!==id);
+  MODE="custom"; selectedNode=null;
+  log(`${e.cut?"✂ 切断":"↺ 恢复"} ${NODE[e.s].name} → ${NODE[e.t].name}（${e.mt} Mt/年）｜累计切断 ${EDGES.filter(x=>x.cut).length} 条`);
+  draw(); renderBrief();
+}
+function resetAll(){EDGES.forEach(e=>e.cut=false);CUTS=[];selectedNode=null;MODE="init";log("↺ 已恢复全网基线");draw();renderBrief();}
+function applyCuts(pairs){
+  resetAll();
+  pairs.forEach(([a,b])=>{const e=byPair(a,b);if(e){e.cut=true;CUTS.push(e.id);}});
+  draw();
+}
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+  const a=b.dataset.act;
+  if(a==="reset"){resetAll();return;}
+  if(a==="br_cn"){applyCuts([["BR","CN"]]);MODE="br_cn";log("▶ 场景① 回放：切断 巴西→中国（62 Mt/年）");}
+  else if(a==="us_cn"){applyCuts([["US","CN"]]);MODE="us_cn";log("▶ 场景② 回放：切断 美国→中国（28 Mt/年）｜中美脱钩");}
+  else if(a==="double"){applyCuts([["BR","CN"],["US","CN"]]);MODE="double";log("▶ 复合冲击：同时切断 巴西→中国 + 美国→中国");}
+  else if(a==="holes"){resetAll();MODE="holes";log("▶ 结构洞扫描：按 Burt 限制度升序排列跨界者");}
+  else if(a==="topedge"){
+    resetAll();
+    let best=null,bv=-1;
+    for(const e of EDGES){const v=BASE.btw.get(K(e.s,e.t))||0;if(v>bv){bv=v;best=e;}}
+    if(best){best.cut=true;CUTS=[best.id];MODE="custom";log(`✂ 拆除最高桥接介数航线：${NODE[best.s].name}→${NODE[best.t].name}（介数 ${fmt(bv,1)}）`);}
+  }
+  draw(); renderBrief();
+}));
+document.getElementById("themeBtn").addEventListener("click",e=>{
+  document.body.classList.toggle("light");
+  e.target.textContent=document.body.classList.contains("light")?"☾ 深色":"☀ 浅色";
+  draw();
+});
+document.getElementById("legend").innerHTML=Object.entries(CAMP).map(([k,c])=>
+  `<div><i class="dot" style="background:${c.color}"></i>${c.name}</div>`).join("");
+svg.addEventListener("click",()=>{if(selectedNode){selectedNode=null;renderBrief();}});
+draw(); renderBrief();
+</script>
+</body>
+</html>

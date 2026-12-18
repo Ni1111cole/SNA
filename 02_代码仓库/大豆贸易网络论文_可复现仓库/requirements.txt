@@ -1,0 +1,11 @@
+# 大豆贸易网络复现 · 依赖清单
+#
+# 实测环境：Python 3.13.12 + networkx 3.7
+# 说明：脚本用到 nx.community.louvain_communities，该接口需要 networkx >= 3.0。
+networkx>=3.0
+
+# 其余全部为 Python 标准库，无需安装：
+#   argparse / csv / json / math / os / pathlib / sys / collections
+#
+# 本仓库没有使用 pandas、numpy、scipy、matplotlib、statsmodels，
+# 网络图分析只需要 networkx，请勿额外安装无关依赖。
